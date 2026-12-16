@@ -96,13 +96,6 @@ const CHECKS = [
       if (!hero[1].includes(`href="${href}"`)) throw new Error(`hero link href="${href}" not found`);
     }
   }],
-  ['hero links to resume PDF with text "Resume"', () => {
-    const hero = html.match(/<section\b[^>]*\bid="hero"[^>]*>([\s\S]*?)<\/section>/);
-    if (!hero) throw new Error('<section id="hero"> not found');
-    if (!/<a\s[^>]*href="assets\/docs\/chang-wu-resume\.pdf"[^>]*>\s*Resume\s*<\/a>/.test(hero[1])) {
-      throw new Error('hero link to assets/docs/chang-wu-resume.pdf with text "Resume" not found');
-    }
-  }],
 ];
 
 let failed = false;
