@@ -27,6 +27,7 @@
 - Never commit secrets. There are none in this project (no tokens, no env files).
 - **Remote guard (orchestration rule):** subagents do local work only — no `gh repo create`, no `git push`, no `gh api` write calls, and never touch the existing remote repos (`personal-website`, `resume`). All remote GitHub operations happen in Task 11, executed by the orchestrator.
 - The user goes by **"Chang Wu"** — never "William" or "Chang-Syuan" in any copy (GitHub handle `changsyuanwu` is unaffected).
+- **No resume PDF on the public site** (ruling 2026-12-15): never commit `assets/docs/chang-wu-resume.pdf`; the Task-1 copy must be purged from git history before the first push (Task 11 Step 0). Hero/contact offer "Resume available upon request" via email instead.
 
 ## Review Focus
 
@@ -42,6 +43,8 @@ Failure modes the spec implies but no single task's happy path exercises; each i
 ---
 
 ### Task 1: Repository, scaffold, and assets
+
+> **Partially superseded (ruling 2026-12-15):** the resume-PDF copy is out of scope for the public site — it must be purged from git history before the first push (Task 11 Step 0). Tasks 1–2 were executed with it present; do not re-add it.
 
 **Files:**
 - Create: `/root/projects/changsyuanwu.github.io/.gitignore`
@@ -224,7 +227,7 @@ New checks:
 - exactly one `<h1>` in the document, and it contains "Chang Wu"
 - hero contains the strings "Software Engineer" and "Full-stack"
 - hero contains links to `https://github.com/changsyuanwu` and `https://www.linkedin.com/in/changsyuanwu`
-- hero contains a link to `assets/docs/chang-wu-resume.pdf` with text "Resume"
+- hero does NOT link to any resume PDF (string `chang-wu-resume.pdf` absent from the whole document — ruling 2026-12-15: resume is not public)
 
 - [ ] **Step 2: Run test to verify it fails**
 
@@ -250,8 +253,7 @@ Hero content (exact copy):
   <p class="hero-blurb">I build reliable web platforms end to end — from React front ends to FastAPI services on AWS — and I like the unglamorous parts: CI/CD, infrastructure, and making things fast.</p>
   <p class="hero-links">
     <a href="https://github.com/changsyuanwu" rel="noopener">GitHub</a> ·
-    <a href="https://www.linkedin.com/in/changsyuanwu" rel="noopener">LinkedIn</a> ·
-    <a href="assets/docs/chang-wu-resume.pdf">Resume</a>
+    <a href="https://www.linkedin.com/in/changsyuanwu" rel="noopener">LinkedIn</a>
   </p>
 </section>
 ```
@@ -537,8 +539,7 @@ Exact content:
   </p>
   <p class="contact-social">
     <a href="https://github.com/changsyuanwu" rel="noopener">GitHub</a> ·
-    <a href="https://www.linkedin.com/in/changsyuanwu" rel="noopener">LinkedIn</a> ·
-    <a href="assets/docs/chang-wu-resume.pdf">Resume</a>
+    <a href="https://www.linkedin.com/in/changsyuanwu" rel="noopener">LinkedIn</a>
   </p>
 </section>
 
@@ -660,6 +661,21 @@ Co-Authored-By: Claude Code <noreply@anthropic.com>"
 - Consumes: everything above, committed locally on `main` in `/root/projects/changsyuanwu.github.io`.
 - Produces: public repo `changsyuanwu/changsyuanwu.github.io` with `origin` set, and live site at `https://changsyuanwu.github.io`.
 
+- [ ] **Step 0: Purge the resume PDF from git history (before the first push — ruling 2026-12-15: no resume PDF on the public site)**
+
+Run from `/root/projects/changsyuanwu.github.io`:
+
+```bash
+git filter-branch --index-filter 'git rm --cached --ignore-unmatch assets/docs/chang-wu-resume.pdf' -- --all
+rm -f assets/docs/chang-wu-resume.pdf
+git add -A && git commit -m "chore: remove resume PDF from public site
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>"
+git log --all --oneline -- assets/docs/chang-wu-resume.pdf
+```
+
+Expected: filter-branch rewrites history (SHAs change — record the old→new HEAD mapping in the SDD ledger); the final `git log --all` for that path prints nothing; the PDF no longer exists in the working tree.
+
 - [ ] **Step 1: Create the public repo and push (first remote contact)**
 
 Run from `/root/projects/changsyuanwu.github.io`:
@@ -688,7 +704,9 @@ Expected: all local + remote links OK against the local tree (same as Task 10).
 Run: `node -e "fetch('https://changsyuanwu.github.io/', {redirect:'follow'}).then(r => { console.log(r.status); return r.text() }).then(t => console.log(t.includes('Chang Wu') && t.includes('LoLGuessr') ? 'CONTENT OK' : 'CONTENT MISMATCH'))"`
 Expected: `200` then `CONTENT OK`.
 Run: `node -e "fetch('https://changsyuanwu.github.io/assets/docs/chang-wu-resume.pdf', {method:'HEAD'}).then(r => console.log(r.status))"`
-Expected: `200`.
+Expected: `404` (the purge from Step 0 must hold — no resume PDF is reachable on the live site).
+Run: `gh api repos/changsyuanwu/changsyuanwu.github.io/contents/assets/docs`
+Expected: 404 — the `assets/docs` directory does not exist in the pushed repo.
 
 - [ ] **Step 4: Commit (if any fix-forward changes were needed)** and re-run Steps 1–3.
 
