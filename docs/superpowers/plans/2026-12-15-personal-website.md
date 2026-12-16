@@ -390,6 +390,8 @@ CSS: cards grid `@media (min-width: 768px)` two columns; `.project-card` backgro
 
 > **Source note (resolved 2026-12-15):** Experience content below is taken from the user's resume repo (`/root/projects/resume`, cloned at the user's request), which supersedes the older resume PDF. The Army/EMT-1 entry from `combined.txt` (no dates in source) is intentionally omitted from the timeline; add it only if the user supplies dates.
 
+> **Layout ruling (locked 2026-12-15):** hybrid timeline — full paragraphs + tech-tag lists for Squarepoint, Properly, and JamLabs; one-liners for the remaining roles. Proposed to the user 2026-12-15; locked without objection.
+
 **Files:**
 - Modify: `tests/validate.mjs` (append "experience/education" group)
 - Modify: `index.html` (fill `<section id="experience">` and `<section id="education">`)
@@ -397,11 +399,11 @@ CSS: cards grid `@media (min-width: 768px)` two columns; `.project-card` backgro
 
 **Interfaces:**
 - Consumes: tokens + `.section` rhythm; class `.timeline` / `.timeline-item`.
-- Produces: `#experience` (4 items, newest first) and `#education` (1 item).
+- Produces: `#experience` (7 items, newest first; the first three carry `ul.timeline-tech` tag lists) and `#education` (1 item).
 
 - [ ] **Step 1: Append failing assertions**
 
-Checks: `#experience` h2 = "Experience"; contains company names "Squarepoint", "Properly", "JamLabs Data Science", "ArchCyber Technology", "LLD Technology", "Zayo Group", "Digitera.Interactive" in that document order; contains "May 2025" and "Feb 2017"; `#education` h2 = "Education"; contains "University of Waterloo" and "Computer Science"; every timeline item contains a date-range string.
+Checks: `#experience` h2 = "Experience"; contains company names "Squarepoint", "Properly", "JamLabs Data Science", "ArchCyber Technology", "LLD Technology", "Zayo Group", "Digitera.Interactive" in that document order; contains "May 2025" and "Feb 2017"; the first three timeline items (Squarepoint, Properly, JamLabs) each contain a `ul.timeline-tech` with at least 3 `li`s; `#education` h2 = "Education"; contains "University of Waterloo" and "Computer Science"; every timeline item contains a date-range string.
 
 - [ ] **Step 2: Run test to verify it fails** — `node tests/validate.mjs` → `FAIL:` experience.
 
@@ -417,26 +419,29 @@ Exact content:
       <h3>Software Developer · <strong>Squarepoint</strong></h3>
       <p class="timeline-meta">Montreal, QC · May 2025 – Present</p>
       <p>Building desk-facing applications in TypeScript, React, and Python that capture, structure, and manage investment ideas from traders and quantitative researchers across equities and commodities. Designed and maintain an idea management platform that replaces spreadsheet-based workflows, working directly with traders and researchers to translate investment workflows into software.</p>
+      <ul class="timeline-tech"><li>TypeScript</li><li>React</li><li>Python</li></ul>
     </li>
     <li class="timeline-item">
       <h3>Full-Stack Developer Intern · <strong>Properly</strong></h3>
       <p class="timeline-meta">Toronto, ON · May 2022 – Dec 2022</p>
       <p>Built an image optimization system with Python/FastAPI on AWS Lambda + S3, cutting average image payloads ~30% without quality loss. Created reusable GitHub Actions workflows standardizing CI/CD across the organization, designed and managed an EKS Kubernetes cluster scheduling Apache Airflow tasks, centralized infrastructure changes via Terraform + Atlantis, and improved observability with Datadog.</p>
+      <ul class="timeline-tech"><li>Python</li><li>FastAPI</li><li>AWS</li><li>Terraform</li><li>Kubernetes</li></ul>
     </li>
     <li class="timeline-item">
       <h3>Software Engineering Intern · <strong>JamLabs Data Science</strong></h3>
       <p class="timeline-meta">Toronto, ON · Sep 2021 – Dec 2021</p>
       <p>Shipped an eCommerce storefront with React/Redux/MUI on a Node/Express backend and led a five-person scrum team. Automated cloud infrastructure with Terraform, CloudFormation, and CodePipeline; built data-ingestion pipelines across Athena, Lambda, DynamoDB, and S3; and delivered an automated subscription-invoicing system.</p>
+      <ul class="timeline-tech"><li>React</li><li>Node.js</li><li>AWS</li><li>Terraform</li></ul>
     </li>
     <li class="timeline-item">
       <h3>Software Engineering Intern · <strong>ArchCyber Technology</strong></h3>
       <p class="timeline-meta">Hsinchu, TW · Jan 2021 – Apr 2021</p>
-      <p>Designed and built an in-house JIRA-style task-tracking system from scratch (Node/Express/MongoDB/Redis backend, i18next-internationalized Bootstrap/EJS front end), and rebuilt the official company website.</p>
+      <p>Built an in-house JIRA-style task-tracking system from scratch (Node/Express/MongoDB/Redis) and rebuilt the official company website.</p>
     </li>
     <li class="timeline-item">
       <h3>Software Engineer Intern · <strong>LLD Technology</strong></h3>
       <p class="timeline-meta">Taipei, TW · May 2020 – Aug 2020</p>
-      <p>Designed an AWS-based IoT solution for MQTT devices (IoT Core, DynamoDB, Lambda, CloudWatch, CloudFormation, S3, QuickSight); built desktop applications for Raspberry Pi/NanoPi embedded machines in WinForms/C#/Python/C, including a Modbus TCP device-control client; and took part in client-facing sales presentations.</p>
+      <p>Designed an AWS-based IoT solution for MQTT devices (IoT Core, DynamoDB, Lambda, CloudFormation) and built WinForms/C# desktop applications for embedded Raspberry Pi machines.</p>
     </li>
     <li class="timeline-item">
       <h3>Application Developer Intern · <strong>Zayo Group</strong></h3>
@@ -460,7 +465,7 @@ Exact content:
 </section>
 ```
 
-CSS: `.timeline` list-style none, left border `2px solid var(--border)`, padding-left `var(--space-6)`; `.timeline-item` position relative with a `::before` dot (8px circle, `--accent`, positioned on the border line, `margin-bottom: var(--space-8)` on items); `h3` Inter 1.05rem 600; `.timeline-meta` `--muted`, 0.9rem, margin-block `0.15rem 0.5rem`; body paragraphs `--fg`, line-height 1.7, max 65ch.
+CSS: `.timeline` list-style none, left border `2px solid var(--border)`, padding-left `var(--space-6)`; `.timeline-item` position relative with a `::before` dot (8px circle, `--accent`, positioned on the border line, `margin-bottom: var(--space-8)` on items); `h3` Inter 1.05rem 600; `.timeline-meta` `--muted`, 0.9rem, margin-block `0.15rem 0.5rem`; body paragraphs `--fg`, line-height 1.7, max 65ch. `.timeline-tech` shares the `.project-tech` pill styles (group the selectors in the Task 5 CSS block) with `margin-top: var(--space-3)`.
 
 - [ ] **Step 4: Run test to verify it passes** — `node tests/validate.mjs` → PASS.
 
