@@ -19,6 +19,12 @@ function getHero() {
   return m[1];
 }
 
+function getSection(id) {
+  const m = html.match(new RegExp(`<section\\b[^>]*\\bid="${id}"[^>]*>([\\s\\S]*?)<\\/section>`));
+  if (!m) throw new Error(`<section id="${id}"> not found`);
+  return m[1];
+}
+
 const CHECKS = [
   // --- Group: document shell ---
   ['index.html exists and starts with <!DOCTYPE html>', () => {
@@ -110,6 +116,35 @@ const CHECKS = [
       if (read(file).includes(resumeNeedle)) {
         throw new Error(`resume PDF reference found in ${file}`);
       }
+    }
+  }],
+
+  // --- Group: about (Task 4) ---
+  ['about section contains an <h2> with text "About"', () => {
+    const about = getSection('about');
+    if (!/<h2\b[^>]*>\s*About\s*<\/h2>/.test(about)) {
+      throw new Error('about section does not contain an <h2> with text "About"');
+    }
+  }],
+  ['about contains the exact string "pretty good at learning from Google"', () => {
+    const about = getSection('about');
+    if (!about.includes('pretty good at learning from Google')) {
+      throw new Error('about section is missing the exact string "pretty good at learning from Google"');
+    }
+  }],
+  ['about contains portrait img with correct src and alt', () => {
+    const about = getSection('about');
+    const tags = about.match(/<img\b[^>]*>/g) || [];
+    const portrait = tags.find((tag) => tag.includes('src="assets/img/portrait.jpg"'));
+    if (!portrait) throw new Error('<img src="assets/img/portrait.jpg"> not found in about section');
+    if (!portrait.includes('alt="Portrait of Chang Wu, software engineer"')) {
+      throw new Error('portrait img alt is not "Portrait of Chang Wu, software engineer"');
+    }
+  }],
+  ['about mentions "University of Waterloo" and "Computer Science"', () => {
+    const about = getSection('about');
+    for (const s of ['University of Waterloo', 'Computer Science']) {
+      if (!about.includes(s)) throw new Error(`about section does not contain "${s}"`);
     }
   }],
 ];
