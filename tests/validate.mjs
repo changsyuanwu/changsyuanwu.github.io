@@ -65,6 +65,44 @@ const CHECKS = [
       if (!new RegExp(`<section\\b[^>]*\\bid="${id}"`).test(html)) throw new Error(`<section id="${id}"> not found`);
     }
   }],
+
+  // --- Group: nav + hero ---
+  ['nav contains links to #about, #projects, #experience, #skills, #contact', () => {
+    const m = html.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/);
+    if (!m) throw new Error('<nav> element not found');
+    for (const href of ['#about', '#projects', '#experience', '#skills', '#contact']) {
+      if (!m[1].includes(`href="${href}"`)) throw new Error(`nav link href="${href}" not found`);
+    }
+  }],
+  ['theme-toggle button exists', () => {
+    if (!/<[^>]+\bid="theme-toggle"/.test(html)) throw new Error('element with id="theme-toggle" not found');
+  }],
+  ['exactly one <h1>, containing "Chang Wu"', () => {
+    const h1s = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g) || [];
+    if (h1s.length !== 1) throw new Error(`expected exactly 1 <h1>, found ${h1s.length}`);
+    if (!h1s[0].includes('Chang Wu')) throw new Error('<h1> does not contain "Chang Wu"');
+  }],
+  ['hero contains "Software Engineer" and "Full-stack"', () => {
+    const hero = html.match(/<section\b[^>]*\bid="hero"[^>]*>([\s\S]*?)<\/section>/);
+    if (!hero) throw new Error('<section id="hero"> not found');
+    for (const s of ['Software Engineer', 'Full-stack']) {
+      if (!hero[1].includes(s)) throw new Error(`hero does not contain "${s}"`);
+    }
+  }],
+  ['hero links to GitHub and LinkedIn profiles', () => {
+    const hero = html.match(/<section\b[^>]*\bid="hero"[^>]*>([\s\S]*?)<\/section>/);
+    if (!hero) throw new Error('<section id="hero"> not found');
+    for (const href of ['https://github.com/changsyuanwu', 'https://www.linkedin.com/in/changsyuanwu']) {
+      if (!hero[1].includes(`href="${href}"`)) throw new Error(`hero link href="${href}" not found`);
+    }
+  }],
+  ['hero links to resume PDF with text "Resume"', () => {
+    const hero = html.match(/<section\b[^>]*\bid="hero"[^>]*>([\s\S]*?)<\/section>/);
+    if (!hero) throw new Error('<section id="hero"> not found');
+    if (!/<a\s[^>]*href="assets\/docs\/chang-wu-resume\.pdf"[^>]*>\s*Resume\s*<\/a>/.test(hero[1])) {
+      throw new Error('hero link to assets/docs/chang-wu-resume.pdf with text "Resume" not found');
+    }
+  }],
 ];
 
 let failed = false;
