@@ -261,6 +261,62 @@ const CHECKS = [
       if (!skills.includes(s)) throw new Error(`skills section does not contain "${s}"`);
     }
   }],
+
+  // --- Group: contact + footer (Task 8) ---
+  ['contact section contains an <h2> with text "Contact"', () => {
+    const contact = getSection('contact');
+    if (!/<h2\b[^>]*>\s*Contact\s*<\/h2>/.test(contact)) {
+      throw new Error('contact section does not contain an <h2> with text "Contact"');
+    }
+  }],
+  ['contact contains the exact gmail mailto link and no other email href exists', () => {
+    const contact = getSection('contact');
+    if (!contact.includes('href="mailto:william.wu1219@gmail.com"')) {
+      throw new Error('contact section does not contain href="mailto:william.wu1219@gmail.com"');
+    }
+    // Every href that looks like an email (contains "@", no http(s) scheme —
+    // scheme-bearing URLs like the Google Fonts css2 link legitimately contain "@")
+    // must be exactly the canonical gmail mailto.
+    const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
+    for (const h of hrefs) {
+      if (h.startsWith('http://') || h.startsWith('https://')) continue;
+      if (!h.includes('@')) continue;
+      if (h !== 'mailto:william.wu1219@gmail.com') {
+        throw new Error(`document contains a non-canonical email href: "${h}"`);
+      }
+    }
+    if (html.includes('c275wu@uwaterloo.ca')) {
+      throw new Error('document must not reference c275wu@uwaterloo.ca');
+    }
+  }],
+  ['contact contains GitHub and LinkedIn profile links', () => {
+    const contact = getSection('contact');
+    for (const href of ['https://github.com/changsyuanwu', 'https://www.linkedin.com/in/changsyuanwu']) {
+      if (!contact.includes(`href="${href}"`)) {
+        throw new Error(`contact section does not contain a link to ${href}`);
+      }
+    }
+  }],
+  ['contact offers resume upon request (plan ruling 2026-12-15)', () => {
+    const contact = getSection('contact');
+    if (!contact.includes('Resume available upon request')) {
+      throw new Error('contact section does not offer "Resume available upon request"');
+    }
+  }],
+  ['footer contains "2026" and "Chang Wu"', () => {
+    const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/);
+    if (!footer) throw new Error('document has no <footer> element');
+    for (const s of ['2026', 'Chang Wu']) {
+      if (!footer[1].includes(s)) throw new Error(`footer does not contain "${s}"`);
+    }
+  }],
+  ['footer contains no template leftovers', () => {
+    const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/);
+    if (!footer) throw new Error('document has no <footer> element');
+    for (const s of ['Start Bootstrap', 'yourwebsite']) {
+      if (footer[1].includes(s)) throw new Error(`footer contains leftover template text "${s}"`);
+    }
+  }],
 ];
 
 let failed = false;
