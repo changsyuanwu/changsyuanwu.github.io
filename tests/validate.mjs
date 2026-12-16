@@ -13,6 +13,12 @@ const read = (rel) => readFileSync(join(root, rel), 'utf8');
 const html = existsSync(join(root, 'index.html')) ? read('index.html') : '';
 const styles = read('css/styles.css'); // kept for CSS assertions appended by later tasks
 
+function getHero() {
+  const m = html.match(/<section\b[^>]*\bid="hero"[^>]*>([\s\S]*?)<\/section>/);
+  if (!m) throw new Error('<section id="hero"> not found');
+  return m[1];
+}
+
 const CHECKS = [
   // --- Group: document shell ---
   ['index.html exists and starts with <!DOCTYPE html>', () => {
@@ -83,17 +89,27 @@ const CHECKS = [
     if (!h1s[0].includes('Chang Wu')) throw new Error('<h1> does not contain "Chang Wu"');
   }],
   ['hero contains "Software Engineer" and "Full-stack"', () => {
-    const hero = html.match(/<section\b[^>]*\bid="hero"[^>]*>([\s\S]*?)<\/section>/);
-    if (!hero) throw new Error('<section id="hero"> not found');
+    const hero = getHero();
     for (const s of ['Software Engineer', 'Full-stack']) {
-      if (!hero[1].includes(s)) throw new Error(`hero does not contain "${s}"`);
+      if (!hero.includes(s)) throw new Error(`hero does not contain "${s}"`);
     }
   }],
   ['hero links to GitHub and LinkedIn profiles', () => {
-    const hero = html.match(/<section\b[^>]*\bid="hero"[^>]*>([\s\S]*?)<\/section>/);
-    if (!hero) throw new Error('<section id="hero"> not found');
+    const hero = getHero();
     for (const href of ['https://github.com/changsyuanwu', 'https://www.linkedin.com/in/changsyuanwu']) {
-      if (!hero[1].includes(`href="${href}"`)) throw new Error(`hero link href="${href}" not found`);
+      if (!hero.includes(`href="${href}"`)) throw new Error(`hero link href="${href}" not found`);
+    }
+  }],
+  // Resume omitted per mid-task controller decision; this inverted guard fails
+  // if a resume PDF reference reappears in the site sources. The needle is
+  // assembled from pieces so this harness file itself never contains the
+  // contiguous literal (it scans itself).
+  ['no resume PDF reference in index.html, css/styles.css, or this harness', () => {
+    const resumeNeedle = 'chang-wu-resume' + '.pdf';
+    for (const file of ['index.html', 'css/styles.css', 'tests/validate.mjs']) {
+      if (read(file).includes(resumeNeedle)) {
+        throw new Error(`resume PDF reference found in ${file}`);
+      }
     }
   }],
 ];
