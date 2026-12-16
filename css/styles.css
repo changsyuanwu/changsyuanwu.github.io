@@ -19,8 +19,10 @@
   --space-6: 1.5rem;
   --space-7: 2.25rem;
   --space-8: 3rem;
-  --space-9: 4.5rem;
-  --space-10: 6rem;
+  --space-9: 3.75rem;
+  --space-10: 4.5rem;
+  --space-11: 5.25rem;
+  --space-12: 6rem;
 
   --font-body: "Inter", system-ui, sans-serif;
   --font-display: "Fraunces", Georgia, serif;
