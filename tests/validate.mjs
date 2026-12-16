@@ -8,6 +8,9 @@ import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 
+const html = read('index.html');
+const styles = read('css/styles.css'); // kept for CSS assertions appended by later tasks
+
 const CHECKS = [
   // --- Group: document shell ---
   ['index.html exists and starts with <!DOCTYPE html>', () => {
@@ -60,7 +63,7 @@ const CHECKS = [
   ['sections with ids: about, projects, experience, education, skills, contact', () => {
     const html = read('index.html');
     for (const id of ['about', 'projects', 'experience', 'education', 'skills', 'contact']) {
-      if (!html.includes(`id="${id}"`)) throw new Error(`<section id="${id}"> not found`);
+      if (!new RegExp(`<section\\b[^>]*\\bid="${id}"`).test(html)) throw new Error(`<section id="${id}"> not found`);
     }
   }],
 ];
