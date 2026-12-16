@@ -186,6 +186,61 @@ const CHECKS = [
       throw new Error('missing href="https://github.com/changsyuanwu/LoLStatTracker"');
     }
   }],
+
+  // --- Group: experience + education (Task 6) ---
+  ['experience section contains an <h2> with text "Experience"', () => {
+    const exp = getSection('experience');
+    if (!/<h2\b[^>]*>\s*Experience\s*<\/h2>/.test(exp)) {
+      throw new Error('experience section does not contain an <h2> with text "Experience"');
+    }
+  }],
+  ['experience lists the 7 companies in document order', () => {
+    const exp = getSection('experience');
+    let pos = -1;
+    for (const name of ['Squarepoint', 'Properly', 'JamLabs Data Science', 'ArchCyber Technology', 'LLD Technology', 'Zayo Group', 'Digitera.Interactive']) {
+      const i = exp.indexOf(name, pos + 1);
+      if (i === -1) throw new Error(`company "${name}" not found in experience section (or out of document order)`);
+      pos = i;
+    }
+  }],
+  ['experience contains "May 2025" and "Feb 2017"', () => {
+    const exp = getSection('experience');
+    for (const s of ['May 2025', 'Feb 2017']) {
+      if (!exp.includes(s)) throw new Error(`experience section does not contain "${s}"`);
+    }
+  }],
+  ['first three timeline items each carry a ul.timeline-tech with at least 3 li items', () => {
+    const exp = getSection('experience');
+    const items = exp.split('<li class="timeline-item"').slice(1);
+    if (items.length < 7) throw new Error(`expected 7 timeline items, found ${items.length}`);
+    items.slice(0, 3).forEach((item, i) => {
+      const m = item.match(/<ul class="timeline-tech">([\s\S]*?)<\/ul>/);
+      if (!m) throw new Error(`timeline item ${i + 1} has no ul.timeline-tech`);
+      const lis = m[1].match(/<li>/g) || [];
+      if (lis.length < 3) throw new Error(`timeline item ${i + 1} ul.timeline-tech has ${lis.length} <li>, expected >= 3`);
+    });
+  }],
+  ['every experience timeline item contains a date-range string', () => {
+    const exp = getSection('experience');
+    const items = exp.split('<li class="timeline-item"').slice(1);
+    items.forEach((item, i) => {
+      if (!/[A-Z][a-z]{2} \d{4}\s*–\s*(Present|[A-Z][a-z]{2} \d{4})/.test(item)) {
+        throw new Error(`timeline item ${i + 1} has no date-range string`);
+      }
+    });
+  }],
+  ['education section contains an <h2> with text "Education"', () => {
+    const edu = getSection('education');
+    if (!/<h2\b[^>]*>\s*Education\s*<\/h2>/.test(edu)) {
+      throw new Error('education section does not contain an <h2> with text "Education"');
+    }
+  }],
+  ['education mentions "University of Waterloo" and "Computer Science"', () => {
+    const edu = getSection('education');
+    for (const s of ['University of Waterloo', 'Computer Science']) {
+      if (!edu.includes(s)) throw new Error(`education section does not contain "${s}"`);
+    }
+  }],
 ];
 
 let failed = false;

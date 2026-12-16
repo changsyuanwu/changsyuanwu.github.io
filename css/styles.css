@@ -265,7 +265,8 @@ header {
   padding: 0.1em 0.6em;
 }
 
-.project-tech {
+.project-tech,
+.timeline-tech {
   list-style: none;
   padding: 0;
   display: flex;
@@ -273,7 +274,8 @@ header {
   gap: 0.4rem;
 }
 
-.project-tech li {
+.project-tech li,
+.timeline-tech li {
   font-size: 0.75rem;
   text-transform: uppercase;
   color: var(--muted);
@@ -302,6 +304,57 @@ header {
   #projects .project-card + .project-card {
     margin-top: 0;
   }
+}
+
+/* Experience + Education (Task 6) */
+
+.timeline {
+  list-style: none;
+  padding: 0;
+  border-left: 2px solid var(--border);
+  padding-left: var(--space-6);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: var(--space-8);
+}
+
+.timeline-item:last-child {
+  margin-bottom: 0;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--space-6) - 5px);
+  top: 0.45em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.timeline-item h3 {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.timeline-meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-block: 0.15rem 0.5rem;
+}
+
+.timeline-item > p:not(.timeline-meta) {
+  color: var(--fg);
+  line-height: 1.7;
+  max-width: 65ch;
+}
+
+.timeline-tech {
+  margin-top: var(--space-3);
 }
 
 @media (prefers-reduced-motion: reduce) {
