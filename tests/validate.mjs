@@ -147,6 +147,45 @@ const CHECKS = [
       if (!about.includes(s)) throw new Error(`about section does not contain "${s}"`);
     }
   }],
+
+  // --- Group: projects (Task 5) ---
+  ['project "LoLGuessr" card links to live app and repo', () => {
+    const projects = getSection('projects');
+    if (!projects.includes('>LoLGuessr</a>')) throw new Error('LoLGuessr title link not found');
+    for (const href of ['https://lolguessr.onrender.com', 'https://github.com/changsyuanwu/LoLGuessr']) {
+      if (!projects.includes(`href="${href}"`)) throw new Error(`missing href="${href}"`);
+    }
+  }],
+  ['LoLGuessr card shows the "Live" badge', () => {
+    const projects = getSection('projects');
+    const cards = projects.split('<article').slice(1);
+    const card = cards.find((c) => c.includes('>LoLGuessr</a>'));
+    if (!card) throw new Error('LoLGuessr card not found');
+    if (!/<span class="badge">\s*Live\s*<\/span>/.test(card)) {
+      throw new Error('LoLGuessr card does not show a <span class="badge">Live</span>');
+    }
+  }],
+  ['project "ExploreXpert" card links to its repo', () => {
+    const projects = getSection('projects');
+    if (!projects.includes('>ExploreXpert</a>')) throw new Error('ExploreXpert title link not found');
+    if (!projects.includes('href="https://github.com/changsyuanwu/ExploreXpert"')) {
+      throw new Error('missing href="https://github.com/changsyuanwu/ExploreXpert"');
+    }
+  }],
+  ['project "ACertainMagicalBot" card links to its repo', () => {
+    const projects = getSection('projects');
+    if (!projects.includes('>ACertainMagicalBot</a>')) throw new Error('ACertainMagicalBot title link not found');
+    if (!projects.includes('href="https://github.com/changsyuanwu/ACertainMagicalBot"')) {
+      throw new Error('missing href="https://github.com/changsyuanwu/ACertainMagicalBot"');
+    }
+  }],
+  ['project "LoLStatTracker" card links to its repo', () => {
+    const projects = getSection('projects');
+    if (!projects.includes('>LoLStatTracker</a>')) throw new Error('LoLStatTracker title link not found');
+    if (!projects.includes('href="https://github.com/changsyuanwu/LoLStatTracker"')) {
+      throw new Error('missing href="https://github.com/changsyuanwu/LoLStatTracker"');
+    }
+  }],
 ];
 
 let failed = false;
