@@ -241,6 +241,26 @@ const CHECKS = [
       if (!edu.includes(s)) throw new Error(`education section does not contain "${s}"`);
     }
   }],
+
+  // --- Group: skills (Task 7) ---
+  ['skills section contains an <h2> with text "Skills"', () => {
+    const skills = getSection('skills');
+    if (!/<h2\b[^>]*>\s*Skills\s*<\/h2>/.test(skills)) {
+      throw new Error('skills section does not contain an <h2> with text "Skills"');
+    }
+  }],
+  ['skills contains the four group labels', () => {
+    const skills = getSection('skills');
+    for (const label of ['Languages', 'Frontend &amp; Backend', 'Cloud &amp; DevOps', 'Tools']) {
+      if (!skills.includes(label)) throw new Error(`skills group label "${label}" not found`);
+    }
+  }],
+  ['skills contains all 14 asserted skill strings', () => {
+    const skills = getSection('skills');
+    for (const s of ['TypeScript', 'Python', 'Kotlin', 'React', 'Node.js', 'FastAPI', 'AWS', 'Terraform', 'Kubernetes', 'GitHub Actions', 'Docker', 'SQL', 'C#', 'GraphQL']) {
+      if (!skills.includes(s)) throw new Error(`skills section does not contain "${s}"`);
+    }
+  }],
 ];
 
 let failed = false;
