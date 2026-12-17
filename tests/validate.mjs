@@ -317,6 +317,48 @@ const CHECKS = [
       if (footer[1].includes(s)) throw new Error(`footer contains leftover template text "${s}"`);
     }
   }],
+
+  // --- Group: interactions (Task 9) ---
+  ['head contains an inline theme script before the stylesheet link', () => {
+    const head = html.match(/<head>([\s\S]*?)<\/head>/);
+    if (!head) throw new Error('document has no <head>');
+    const headSrc = head[1];
+    const scriptIdx = headSrc.search(/<script>(?![^<]*src=)[\s\S]*?localStorage[\s\S]*?data-theme[\s\S]*?<\/script>/);
+    if (scriptIdx === -1) {
+      throw new Error('head does not contain an inline <script> referencing localStorage and data-theme');
+    }
+    const cssIdx = headSrc.indexOf('css/styles.css');
+    if (cssIdx === -1) throw new Error('head does not link css/styles.css');
+    if (scriptIdx > cssIdx) {
+      throw new Error('inline theme script must appear BEFORE the css/styles.css link (pre-paint, no FOUC)');
+    }
+  }],
+  ['js/main.js contains the "theme" localStorage key and the reduced-motion matchMedia', () => {
+    const js = read('js/main.js');
+    if (!js.includes('"theme"')) throw new Error('js/main.js does not reference the "theme" localStorage key');
+    if (!js.includes('matchMedia("(prefers-reduced-motion')) {
+      throw new Error('js/main.js does not check matchMedia("(prefers-reduced-motion...)")');
+    }
+  }],
+  ['js/main.js uses IntersectionObserver', () => {
+    const js = read('js/main.js');
+    if (!js.includes('IntersectionObserver')) {
+      throw new Error('js/main.js does not use IntersectionObserver');
+    }
+  }],
+  ['styles.css defines scroll-margin-top for anchor targets under the sticky header (ledger ruling, Task 3 addendum)', () => {
+    if (!/scroll-margin-top:\s*[1-9]/.test(styles)) {
+      throw new Error('css/styles.css does not define a positive scroll-margin-top for anchor targets');
+    }
+  }],
+  ['styles.css defines the reveal and active-nav states', () => {
+    if (!/\.reveal\s*\{[^}]*opacity:\s*0/.test(styles)) {
+      throw new Error('css/styles.css does not define .reveal with opacity: 0 initial state');
+    }
+    if (!/\.reveal\.is-visible\s*\{[^}]*opacity:\s*1/.test(styles)) {
+      throw new Error('css/styles.css does not define .reveal.is-visible with opacity: 1');
+    }
+  }],
 ];
 
 let failed = false;
