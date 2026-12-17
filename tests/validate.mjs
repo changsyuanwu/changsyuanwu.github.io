@@ -359,6 +359,56 @@ const CHECKS = [
       throw new Error('css/styles.css does not define .reveal.is-visible with opacity: 1');
     }
   }],
+
+  // --- Group: a11y / contrast (Task 10) ---
+  ['skip-link exists and targets #main', () => {
+    const hasLink = /<a\b[^>]*class="skip-link"[^>]*href="#main"[^>]*>/.test(html)
+      || /<a\b[^>]*href="#main"[^>]*class="skip-link"[^>]*>/.test(html);
+    if (!hasLink) throw new Error('<a class="skip-link" href="#main"> not found');
+    if (!/<main\b[^>]*\bid="main"[^>]*>/.test(html)) throw new Error('<main id="main"> target not found');
+  }],
+  ['every <img> has a meaningful alt', () => {
+    const imgCount = (html.match(/<img\b/g) || []).length;
+    const alts = [...html.matchAll(/<img\b[^>]*\balt="([^"]*)"[^>]*>/g)].map((m) => m[1]);
+    if (alts.length !== imgCount) throw new Error('an <img> is missing its alt attribute');
+    for (const alt of alts) {
+      if (!alt.trim() || /responsive image/i.test(alt)) {
+        throw new Error(`img has a placeholder alt: "${alt}"`);
+      }
+    }
+  }],
+  ['exactly one <h1> and heading levels never skip', () => {
+    const levels = [...html.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+    if (levels.filter((l) => l === 1).length !== 1) {
+      throw new Error(`document does not contain exactly one <h1> (found ${levels.filter((l) => l === 1).length})`);
+    }
+    for (let i = 1; i < levels.length; i++) {
+      if (levels[i] > levels[i - 1] + 1) {
+        throw new Error(`heading level skips in document order: h${levels[i - 1]} → h${levels[i]}`);
+      }
+    }
+  }],
+  ['link contrast token and underline are in place', () => {
+    const rootBlock = styles.match(/:root\s*\{([\s\S]*?)\}/);
+    if (!rootBlock || !/--link:\s*#c2410c/i.test(rootBlock[1])) {
+      throw new Error('light :root block does not define --link: #c2410c');
+    }
+    const aRule = styles.match(/(?:^|\n)\s*a\s*\{([\s\S]*?)\}/);
+    if (!aRule || !/text-decoration:\s*underline/.test(aRule[1])) {
+      throw new Error('the bare a rule does not set text-decoration: underline');
+    }
+  }],
+  ['no template residue in the document or stylesheet', () => {
+    const hay = `${html}\n${styles}`.toLowerCase();
+    for (const needle of ['start bootstrap', 'lorem ipsum', 'yourwebsite', '+1 (555)']) {
+      if (hay.includes(needle)) throw new Error(`template residue found: "${needle}"`);
+    }
+  }],
+  ['explicit :focus-visible outline for links and buttons', () => {
+    if (!/a:focus-visible[\s\S]*?\{[\s\S]*?outline:/.test(styles)) {
+      throw new Error('css/styles.css does not define an explicit :focus-visible outline for links/buttons');
+    }
+  }],
 ];
 
 let failed = false;
